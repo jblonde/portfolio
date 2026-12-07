@@ -90,15 +90,15 @@ function borrar() {
 escribir();
 const counters = document.querySelectorAll(".counter");
 
-counters.forEach(counter => {
+const startCounter = (counter) => {
 
     const target = +counter.getAttribute("data-target");
 
     let value = 0;
 
-    const updateCounter = () => {
+    const increment = target / 100;
 
-        const increment = target / 100;
+    const updateCounter = () => {
 
         if(value < target){
 
@@ -106,11 +106,11 @@ counters.forEach(counter => {
 
             counter.innerText = Math.ceil(value);
 
-            setTimeout(updateCounter,20);
+            requestAnimationFrame(updateCounter);
 
         } else {
 
-            counter.innerText = target;
+            counter.innerText = target + "+";
 
         }
 
@@ -118,7 +118,37 @@ counters.forEach(counter => {
 
     updateCounter();
 
+};
+
+const counterObserver = new IntersectionObserver(
+
+(entries) => {
+
+    entries.forEach(entry => {
+
+        if(entry.isIntersecting){
+
+            startCounter(entry.target);
+
+            counterObserver.unobserve(entry.target);
+
+        }
+
+    });
+
+},
+{
+    threshold: 0.5
+}
+
+);
+
+counters.forEach(counter => {
+
+    counterObserver.observe(counter);
+
 });
+
 
 const cards = document.querySelectorAll(".card");
 
@@ -153,3 +183,27 @@ cards.forEach(card => {
     });
 
 });
+const observer = new IntersectionObserver(
+
+(entries) => {
+
+    entries.forEach(entry => {
+
+        if(entry.isIntersecting){
+
+            entry.target.classList.add("visible");
+
+        }
+
+    });
+
+},
+{
+    threshold:0.2
+}
+
+);
+
+document
+.querySelectorAll(".about-container")
+.forEach(el => observer.observe(el));
